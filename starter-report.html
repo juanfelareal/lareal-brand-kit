@@ -1,0 +1,462 @@
+<!doctype html>
+<!--
+  LA REAL · Plantilla de Reporte para Marca
+  Copia este archivo, reemplaza {{CLIENTE}} / {{PERIODO}} / KPIs y publícalo.
+  Cada slot está marcado con un comentario.
+-->
+<html lang="es" data-theme="papel" style="--svc: #44BF47">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Reporte · {{CLIENTE}} · {{PERIODO}} · LA REAL</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/lr-brand.css" />
+  <!-- Optional: data viz library (uncomment if needed)
+  <link rel="stylesheet" href="assets/charts.css" />
+  <link rel="stylesheet" href="assets/charts2.css" />
+  <link rel="stylesheet" href="assets/charts3.css" />
+  -->
+
+  <style>
+    /* Report-specific extras */
+    .kpi-strip {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px;
+      background: var(--hairline); border: 1px solid var(--hairline);
+      border-radius: 4px; overflow: hidden; margin-top: 32px;
+    }
+    .kpi { background: var(--bg); padding: 36px 28px; display: flex; flex-direction: column; gap: 8px; }
+    .kpi .label { font-family: var(--mono); font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: color-mix(in srgb, var(--ink) 55%, transparent); }
+    .kpi .value {
+      font-family: var(--display); font-weight: 700; letter-spacing: -.035em;
+      font-size: clamp(36px, 4.5vw, 64px); line-height: 1; color: var(--ink);
+    }
+    .kpi .value em { font-style: normal; color: var(--accent); }
+    .kpi .delta { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; color: color-mix(in srgb, var(--ink) 55%, transparent); }
+    .kpi .delta.up { color: var(--accent); }
+    .kpi .delta.down { color: #C24747; }
+    @media (max-width: 880px) { .kpi-strip { grid-template-columns: repeat(2, 1fr); } }
+
+    /* Plain "card with note" used for insights */
+    .insight {
+      padding: 32px 36px; border-radius: 4px;
+      background: var(--bg); border: 1px solid var(--hairline);
+    }
+    .insight .tag {
+      font-family: var(--mono); font-size: 11px; letter-spacing: .18em;
+      text-transform: uppercase; color: var(--accent); margin-bottom: 14px;
+    }
+    .insight h3 {
+      font-family: var(--display); font-weight: 600; letter-spacing: -.02em;
+      font-size: 22px; margin: 0 0 10px;
+    }
+    .insight p {
+      font-family: var(--body); font-size: 15px; line-height: 1.6;
+      color: color-mix(in srgb, var(--ink) 75%, transparent); margin: 0;
+    }
+
+    /* Channel cards (Email vs Pauta) */
+    .channels { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .channel {
+      padding: 40px 36px; border-radius: 4px;
+      background: var(--bg); border: 1px solid var(--hairline);
+      display: flex; flex-direction: column; gap: 0;
+    }
+    .channel-head {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 22px; border-bottom: 1px solid var(--hairline); margin-bottom: 28px;
+    }
+    .channel-head .name {
+      font-family: var(--mono); font-size: 12px; letter-spacing: .2em;
+      text-transform: uppercase; color: var(--svc, var(--accent));
+      display: flex; align-items: center; gap: 10px;
+    }
+    .channel-head .name::before { content: ''; display: inline-block; width: 18px; height: 1px; background: currentColor; }
+    .channel-tag {
+      font-family: var(--mono); font-size: 10px; letter-spacing: .16em;
+      text-transform: uppercase; color: color-mix(in srgb, var(--ink) 45%, transparent);
+      padding: 4px 10px; border: 1px solid var(--hairline); border-radius: 3px;
+    }
+    .channel-metric { display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
+    .channel-metric .amount {
+      font-family: var(--display); font-weight: 700;
+      letter-spacing: -.035em; line-height: 1;
+      font-size: clamp(52px, 6vw, 76px); color: var(--ink);
+    }
+    .channel-metric .amount em { font-style: normal; color: var(--svc, var(--accent)); }
+    .channel-metric .unit {
+      font-family: var(--body); font-size: 14px;
+      color: color-mix(in srgb, var(--ink) 70%, transparent);
+    }
+    .channel-metric .delta {
+      font-family: var(--mono); font-size: 11px; letter-spacing: .12em;
+      color: color-mix(in srgb, var(--ink) 55%, transparent);
+    }
+    .channel-metric .delta.up { color: var(--svc, var(--accent)); }
+    .channel-metric .delta.down { color: #C24747; }
+    .spark { width: 100%; height: 56px; color: var(--svc, var(--accent)); margin-bottom: 24px; }
+    .spark .area { fill: currentColor; opacity: .12; }
+    .spark .line { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .spark .dot { fill: currentColor; }
+    .channel .stats {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+      padding: 18px 0; border-block: 1px solid var(--hairline); margin: 0;
+    }
+    .channel .stats > div { display: flex; flex-direction: column; gap: 6px; }
+    .channel .stats dt {
+      font-family: var(--mono); font-size: 10px; letter-spacing: .16em;
+      text-transform: uppercase; color: color-mix(in srgb, var(--ink) 50%, transparent);
+    }
+    .channel .stats dd {
+      font-family: var(--display); font-weight: 700; letter-spacing: -.025em;
+      font-size: 22px; margin: 0; color: var(--ink);
+    }
+    .channel-note {
+      font-family: var(--body); font-size: 14px; line-height: 1.55;
+      color: color-mix(in srgb, var(--ink) 70%, transparent);
+      margin: 22px 0 0;
+    }
+    @media (max-width: 880px) {
+      .channels { grid-template-columns: 1fr; }
+      .channel { padding: 28px 24px; }
+      .channel-metric .amount { font-size: 48px; }
+    }
+
+    /* Top products ranking */
+    .ranking { list-style: none; padding: 0; margin: 0; }
+    .rank-row {
+      display: grid;
+      grid-template-columns: 44px minmax(140px, 1.6fr) 110px 130px minmax(120px, 1fr) 60px;
+      align-items: center;
+      gap: 28px;
+      padding: 22px 0;
+      border-bottom: 1px solid var(--hairline);
+    }
+    .rank-row:first-child { border-top: 1px solid var(--hairline); }
+    .rank {
+      font-family: var(--mono); font-size: 13px; letter-spacing: .16em;
+      color: var(--svc, var(--accent)); font-weight: 700;
+    }
+    .rank-name {
+      font-family: var(--display); font-weight: 600; letter-spacing: -.015em;
+      font-size: 19px; color: var(--ink); line-height: 1.25;
+    }
+    .rank-units {
+      font-family: var(--mono); font-size: 13px; letter-spacing: .04em;
+      color: color-mix(in srgb, var(--ink) 60%, transparent);
+    }
+    .rank-revenue {
+      font-family: var(--display); font-weight: 700; letter-spacing: -.025em;
+      font-size: 24px; color: var(--ink); white-space: nowrap;
+    }
+    .rank-revenue em { font-style: normal; color: var(--svc, var(--accent)); }
+    .rank-bar {
+      height: 6px; background: color-mix(in srgb, var(--ink) 8%, transparent);
+      border-radius: 3px; overflow: hidden;
+    }
+    .rank-bar-fill {
+      display: block; height: 100%; width: var(--p, 0%);
+      background: var(--svc, var(--accent)); border-radius: 3px;
+      transition: width .6s cubic-bezier(.22,.61,.36,1);
+    }
+    .rank-pct {
+      font-family: var(--mono); font-size: 11px; letter-spacing: .12em;
+      color: color-mix(in srgb, var(--ink) 55%, transparent);
+      text-align: right; white-space: nowrap;
+    }
+
+    @media (max-width: 880px) {
+      .rank-row {
+        grid-template-columns: 36px 1fr auto;
+        grid-template-areas:
+          "rank name    revenue"
+          ".    units   pct"
+          "bar  bar     bar";
+        gap: 6px 14px;
+        padding: 22px 0;
+      }
+      .rank { grid-area: rank; align-self: start; padding-top: 4px; }
+      .rank-name { grid-area: name; font-size: 16px; }
+      .rank-units { grid-area: units; font-size: 12px; }
+      .rank-revenue { grid-area: revenue; font-size: 20px; text-align: right; align-self: start; }
+      .rank-bar { grid-area: bar; margin-top: 10px; }
+      .rank-pct { grid-area: pct; text-align: right; align-self: start; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ───────── NAV ───────── -->
+  <nav class="nav">
+    <div class="wrap nav-inner">
+      <span class="logo">
+        <span class="iso" aria-hidden="true"></span>
+        LA REAL<span class="dot">.</span>
+      </span>
+      <div class="mono">Reporte · {{CLIENTE}} · {{PERIODO}}</div>
+    </div>
+  </nav>
+
+  <!-- ───────── HERO ───────── -->
+  <section class="hero wrap">
+    <div class="hero-top">
+      <span class="dot"></span>
+      Reporte mensual · {{PERIODO}}
+    </div>
+    <h1>{{CLIENTE}}, <em>{{HEADLINE}}.</em></h1>
+    <div class="hero-row">
+      <p class="hero-lead">
+        {{RESUMEN_EJECUTIVO}}. Aquí están los números, el contexto y las decisiones que tomamos juntos para el próximo mes.
+      </p>
+      <div class="hero-meta">
+        <span class="pill"><span class="dot"></span> {{TAG_1}}</span>
+        <span class="pill"><span class="dot"></span> {{TAG_2}}</span>
+        <span class="pill"><span class="dot"></span> {{TAG_3}}</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────── KPI STRIP ───────── -->
+  <section class="section wrap">
+    <div class="section-head">
+      <div class="lead-col">
+        <div class="mono accent">· 01 / Números del mes</div>
+        <h2>Cómo nos fue, <em>en una sola pantalla.</em></h2>
+      </div>
+      <div class="sub">Métricas que importan, comparadas contra el mes anterior. Cada número se desglosa más abajo.</div>
+    </div>
+    <div class="kpi-strip">
+      <div class="kpi">
+        <div class="label">Facturación online</div>
+        <div class="value"><em>$182M</em></div>
+        <div class="delta up">↑ +24% vs mes anterior</div>
+      </div>
+      <div class="kpi">
+        <div class="label">ROAS promedio</div>
+        <div class="value">4.6<em>x</em></div>
+        <div class="delta up">↑ +0.8x</div>
+      </div>
+      <div class="kpi">
+        <div class="label">CAC</div>
+        <div class="value">$42K</div>
+        <div class="delta down">↓ −12%</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Órdenes</div>
+        <div class="value">1.847</div>
+        <div class="delta up">↑ +18%</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────── RESULTADOS POR CANAL ───────── -->
+  <section class="section wrap">
+    <div class="section-head">
+      <div class="lead-col">
+        <div class="mono accent">· 02 / Resultados por canal</div>
+        <h2>Email y pauta, <em>en paralelo.</em></h2>
+      </div>
+      <div class="sub">Cómo contribuyó cada canal al mes. Cifras vs. mes anterior.</div>
+    </div>
+
+    <div class="channels">
+
+      <!-- ─── EMAIL ─── -->
+      <article class="channel">
+        <header class="channel-head">
+          <span class="name">Email</span>
+          <span class="channel-tag">Owned</span>
+        </header>
+        <div class="channel-metric">
+          <span class="amount"><em>$33M</em></span>
+          <span class="unit">COP en revenue atribuido a email</span>
+          <span class="delta up">↑ +62% vs mes anterior</span>
+        </div>
+        <!-- Sparkline: revenue semanal de email -->
+        <svg class="spark" viewBox="0 0 200 56" preserveAspectRatio="none" aria-hidden="true">
+          <path class="area" d="M0,42 L20,38 L40,40 L60,32 L80,30 L100,26 L120,22 L140,18 L160,14 L180,10 L200,8 L200,56 L0,56 Z"/>
+          <path class="line" d="M0,42 L20,38 L40,40 L60,32 L80,30 L100,26 L120,22 L140,18 L160,14 L180,10 L200,8"/>
+          <circle class="dot" cx="200" cy="8" r="3.5"/>
+        </svg>
+        <dl class="stats">
+          <div><dt>Open rate</dt><dd>38.2%</dd></div>
+          <div><dt>Click rate</dt><dd>4.1%</dd></div>
+          <div><dt>Envíos</dt><dd>14</dd></div>
+        </dl>
+        <p class="channel-note">El flujo welcome v2 lleva el 60% del revenue. Aún hay headroom en cart abandonment — meta del próximo mes.</p>
+      </article>
+
+      <!-- ─── PAUTA ─── -->
+      <article class="channel">
+        <header class="channel-head">
+          <span class="name">Pauta digital</span>
+          <span class="channel-tag">Paid</span>
+        </header>
+        <div class="channel-metric">
+          <span class="amount">4.6<em>x</em></span>
+          <span class="unit">ROAS sobre $26M COP invertidos</span>
+          <span class="delta up">↑ +0.8x vs mes anterior</span>
+        </div>
+        <!-- Sparkline: ROAS semanal -->
+        <svg class="spark" viewBox="0 0 200 56" preserveAspectRatio="none" aria-hidden="true">
+          <path class="area" d="M0,36 L20,32 L40,34 L60,26 L80,30 L100,22 L120,18 L140,20 L160,14 L180,12 L200,10 L200,56 L0,56 Z"/>
+          <path class="line" d="M0,36 L20,32 L40,34 L60,26 L80,30 L100,22 L120,18 L140,20 L160,14 L180,12 L200,10"/>
+          <circle class="dot" cx="200" cy="10" r="3.5"/>
+        </svg>
+        <dl class="stats">
+          <div><dt>CPM Meta</dt><dd>$18K</dd></div>
+          <div><dt>CTR</dt><dd>2.1%</dd></div>
+          <div><dt>Compras</dt><dd>1.247</dd></div>
+        </dl>
+        <p class="channel-note">CPM subió 22% por Q4 — diluido con UGC nuevo. Próximo mes lanzamos Google P-Max para bajar dependencia de Meta.</p>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ───────── PRODUCTOS MÁS VENDIDOS ───────── -->
+  <section class="section wrap">
+    <div class="section-head">
+      <div class="lead-col">
+        <div class="mono accent">· 03 / Productos más vendidos</div>
+        <h2>Lo que se está <em>moviendo.</em></h2>
+      </div>
+      <div class="sub">Top 5 SKUs por revenue del mes. La barra muestra participación relativa al líder; el % es contribución al revenue total.</div>
+    </div>
+
+    <ol class="ranking">
+
+      <li class="rank-row">
+        <span class="rank">01</span>
+        <span class="rank-name">Producto bestseller A</span>
+        <span class="rank-units">242 uds</span>
+        <span class="rank-revenue"><em>$14.5M</em></span>
+        <span class="rank-bar"><span class="rank-bar-fill" style="--p: 100%"></span></span>
+        <span class="rank-pct">8% del mes</span>
+      </li>
+
+      <li class="rank-row">
+        <span class="rank">02</span>
+        <span class="rank-name">Producto B</span>
+        <span class="rank-units">180 uds</span>
+        <span class="rank-revenue"><em>$10.8M</em></span>
+        <span class="rank-bar"><span class="rank-bar-fill" style="--p: 74%"></span></span>
+        <span class="rank-pct">6%</span>
+      </li>
+
+      <li class="rank-row">
+        <span class="rank">03</span>
+        <span class="rank-name">Producto C</span>
+        <span class="rank-units">95 uds</span>
+        <span class="rank-revenue"><em>$5.7M</em></span>
+        <span class="rank-bar"><span class="rank-bar-fill" style="--p: 39%"></span></span>
+        <span class="rank-pct">3%</span>
+      </li>
+
+      <li class="rank-row">
+        <span class="rank">04</span>
+        <span class="rank-name">Producto D</span>
+        <span class="rank-units">48 uds</span>
+        <span class="rank-revenue"><em>$2.8M</em></span>
+        <span class="rank-bar"><span class="rank-bar-fill" style="--p: 19%"></span></span>
+        <span class="rank-pct">2%</span>
+      </li>
+
+      <li class="rank-row">
+        <span class="rank">05</span>
+        <span class="rank-name">Producto E</span>
+        <span class="rank-units">23 uds</span>
+        <span class="rank-revenue"><em>$1.4M</em></span>
+        <span class="rank-bar"><span class="rank-bar-fill" style="--p: 10%"></span></span>
+        <span class="rank-pct">1%</span>
+      </li>
+
+    </ol>
+  </section>
+
+  <!-- ───────── SECCIÓN DE ANÁLISIS ───────── -->
+  <section class="section wrap">
+    <div class="section-head">
+      <div class="lead-col">
+        <div class="mono accent">· 04 / Análisis</div>
+        <h2>Qué pasó <em>y por qué.</em></h2>
+      </div>
+      <div class="sub">Lo que movió la aguja, lo que no, y dónde están las palancas para el próximo mes.</div>
+    </div>
+
+    <!-- Aquí pegas los charts del brand book (charts.css/charts2.css/charts3.css)
+         Ejemplo: <div class="chart chart-growth">...</div>
+         O cards de insight como las de abajo. -->
+
+    <div class="pillars">
+      <div class="insight">
+        <div class="tag">Lo bueno</div>
+        <h3>Email retomó protagonismo</h3>
+        <p>El flujo de welcome aumentó conversión 3.2× tras el rediseño. Representa ahora el 18% del revenue (era 9%).</p>
+      </div>
+      <div class="insight">
+        <div class="tag">A vigilar</div>
+        <h3>CPM Meta subió 22%</h3>
+        <p>Coincide con Q4 y aumento de competencia. Estrategia: bajar dependencia de Meta y mover budget a Google P-Max.</p>
+      </div>
+      <div class="insight">
+        <div class="tag">Decisión</div>
+        <h3>Triplicamos creativos UGC</h3>
+        <p>De 4 a 12 piezas/semana para diluir fatiga creativa. Resultado: CTR subió de 1.3% a 2.1%.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────── PRÓXIMOS PASOS ───────── -->
+  <section class="section wrap">
+    <div class="section-head">
+      <div class="lead-col">
+        <div class="mono accent">· 05 / Próximo mes</div>
+        <h2>Qué viene <em>y por qué importa.</em></h2>
+      </div>
+      <div class="sub">Las 4 prioridades que estamos persiguiendo y cómo cada una mueve el negocio.</div>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <span class="n">01 / Prioridad</span>
+        <span class="dur">Semanas 1–2</span>
+        <h4>Lanzar P-Max</h4>
+        <p>Diversificar fuera de Meta. Hipótesis: 15% del budget de pauta a Google con audiencia de retargeting.</p>
+      </div>
+      <div class="step">
+        <span class="n">02 / Prioridad</span>
+        <span class="dur">Semana 3</span>
+        <h4>Test de pricing en bestseller</h4>
+        <p>Subir +8% en el SKU top y medir elasticidad. Si la conversión cae menos de 5%, queda fija.</p>
+      </div>
+      <div class="step">
+        <span class="n">03 / Prioridad</span>
+        <span class="dur">Semanas 3–4</span>
+        <h4>Flujo de cart abandonment v2</h4>
+        <p>Pasar de 2 emails a 4 + 1 SMS. Meta: +$8M COP/mes recuperados.</p>
+      </div>
+      <div class="step">
+        <span class="n">04 / Prioridad</span>
+        <span class="dur">Continuo</span>
+        <h4>Producción de UGC</h4>
+        <p>Mantener cadencia de 12 piezas/semana con 3 creators nuevos para cubrir el calendario de diciembre.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────── FOOTER ───────── -->
+  <footer class="foot">
+    <div class="wrap foot-inner">
+      <span class="logo" style="font-size:18px"><span class="iso"></span> LA REAL<span class="dot">.</span></span>
+      <div class="foot-meta">
+        <a href="mailto:hola@lareal.co">hola@lareal.co</a>
+        <span>Reporte generado · {{FECHA}}</span>
+        <span>© 2026</span>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,208 @@
+/* ============================================================
+   LA REAL — Brand Book · Librería de gráficos (extensión)
+   ============================================================ */
+@property --p{syntax:'<number>'; inherits:false; initial-value:0}
+@property --gv{syntax:'<number>'; inherits:false; initial-value:0}
+
+/* ---- F · indicadores circulares (fila balanceada) ---- */
+.ind-row{display:flex; align-items:center; justify-content:space-between;
+  gap:clamp(14px,3vw,44px); flex-wrap:wrap}
+.ind-row .donut{flex:1 1 130px; min-width:118px}
+.ind-row .gauge-wrap{flex:1.35 1 180px; min-width:170px}
+.ind-div{flex:0 0 1px; align-self:stretch; background:var(--hair); margin:8px 0}
+.donut{display:flex; flex-direction:column; align-items:center; gap:18px}
+.donut-wrap{position:relative; width:clamp(120px,13vw,156px); aspect-ratio:1; display:grid; place-items:center}
+.donut-ring{position:absolute; inset:0; border-radius:50%;
+  background:conic-gradient(var(--accent) calc(var(--p) * 1%),
+    color-mix(in srgb, var(--ink) 9%, transparent) 0);
+  -webkit-mask:radial-gradient(transparent 67%, #000 68%);
+  mask:radial-gradient(transparent 67%, #000 68%);
+  transition:--p 1.4s var(--ease)}
+.rv.in .donut-ring{--p:var(--pf)}
+.donut .dval{font-family:var(--display); font-weight:var(--display-weight);
+  font-size:clamp(28px,3.2vw,40px); letter-spacing:-.03em; line-height:1; position:relative}
+.donut .dval .u{font-size:.46em; color:var(--accent)}
+.donut .dlbl{font-family:var(--mono); font-size:10.5px; letter-spacing:.1em;
+  text-transform:uppercase; color:var(--muted); text-align:center; max-width:16ch; line-height:1.5}
+@media(max-width:680px){ .ind-div{display:none} }
+
+/* ---- G · columnas comparativas (editorial slim) ---- */
+.cols{position:relative; display:flex; align-items:flex-end;
+  gap:clamp(28px,7vw,96px); height:clamp(230px,32vh,310px);
+  border-bottom:1px solid var(--line); padding-top:44px}
+.col-group{flex:1; height:100%; display:flex; align-items:flex-end;
+  justify-content:center; gap:clamp(8px,1.1vw,16px)}
+.col-bar{position:relative; height:100%; flex:0 1 clamp(26px,3.4vw,46px); align-self:flex-end}
+.col-bar .fb{position:absolute; left:0; right:0; bottom:0; height:0;
+  border-radius:3px 3px 0 0; transition:height 1.1s var(--ease)}
+.rv.in .col-bar .fb{height:var(--h)}
+.col-bar.a .fb{border:1px solid var(--line); border-bottom:none;
+  background:repeating-linear-gradient(180deg, transparent 0 7px,
+    color-mix(in srgb,var(--ink) 5%, transparent) 7px 8px)}
+.col-bar.b .fb{background:linear-gradient(180deg, var(--accent),
+  color-mix(in srgb, var(--accent) 84%, var(--ink)))}
+.col-bar.b .cv{position:absolute; left:50%; bottom:0; transform:translateX(-50%);
+  white-space:nowrap; font-family:var(--display); font-weight:var(--display-weight);
+  font-size:clamp(14px,1.6vw,19px); letter-spacing:-.02em; color:var(--ink);
+  transition:bottom 1.1s var(--ease)}
+.rv.in .col-bar.b .cv{bottom:calc(var(--h) + 9px)}
+.col-x{display:flex; gap:clamp(28px,7vw,96px); margin-top:14px}
+.col-x span{flex:1; text-align:center; font-family:var(--mono); font-size:11px;
+  letter-spacing:.1em; color:var(--muted)}
+.legend{display:flex; gap:22px; flex-wrap:wrap; margin-top:20px;
+  font-family:var(--mono); font-size:11px; letter-spacing:.08em;
+  text-transform:uppercase; color:var(--muted)}
+.legend i{display:inline-block; width:13px; height:13px; border-radius:2px;
+  margin-right:7px; vertical-align:-2px}
+.legend .a{border:1px solid var(--line);
+  background:repeating-linear-gradient(180deg, transparent 0 3px,
+    color-mix(in srgb,var(--ink) 8%, transparent) 3px 4px)}
+.legend .b{background:var(--accent)}
+
+/* ---- H · embudo de conversión ---- */
+.funnel{display:flex; flex-direction:column; gap:7px; align-items:center}
+.fn-row{width:0; max-width:var(--w); min-width:200px; height:clamp(46px,6vh,62px);
+  display:flex; align-items:center; justify-content:space-between; padding:0 clamp(16px,2.6vw,30px);
+  border-radius:5px; color:var(--on-accent); overflow:hidden; white-space:nowrap;
+  background:linear-gradient(90deg, var(--accent),
+    color-mix(in srgb, var(--accent) 62%, var(--ink)));
+  transition:width 1s var(--ease), max-width 1s var(--ease)}
+.rv.in .fn-row{width:var(--w)}
+.fn-row .fn-s{font-family:var(--mono); font-size:12px; letter-spacing:.1em; text-transform:uppercase}
+.fn-row .fn-v{font-family:var(--display); font-weight:var(--display-weight); font-size:clamp(18px,2.2vw,26px)}
+.fn-drop{font-family:var(--mono); font-size:10.5px; letter-spacing:.06em; color:var(--muted)}
+
+/* ---- I · multi-línea ---- */
+.ml-legend{display:flex; gap:24px; margin-bottom:18px; font-family:var(--mono);
+  font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted)}
+.ml-legend i{display:inline-block; width:16px; height:2px; margin-right:8px; vertical-align:3px}
+.ml-legend .p1{background:var(--accent)}
+.ml-legend .p2{background:color-mix(in srgb, var(--ink) 45%, transparent)}
+.multiline{width:100%; height:auto; display:block; overflow:visible}
+.multiline .grid{stroke:var(--hair); stroke-width:1}
+.multiline .axis{stroke:var(--line); stroke-width:1}
+#mlGrad .g0{stop-color:var(--accent); stop-opacity:.24}
+#mlGrad .g1{stop-color:var(--accent); stop-opacity:0}
+.multiline .area2{fill:url(#mlGrad); opacity:0; transition:opacity .9s var(--ease) .5s}
+.rv.in .multiline .area2{opacity:1}
+.multiline .l1{fill:none; stroke:var(--accent); stroke-width:2.6; stroke-linecap:round;
+  stroke-linejoin:round; stroke-dasharray:1; stroke-dashoffset:1;
+  transition:stroke-dashoffset 1.6s var(--ease)}
+.multiline .l2{fill:none; stroke:color-mix(in srgb,var(--ink) 40%, transparent); stroke-width:1.8;
+  stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:1; stroke-dashoffset:1;
+  transition:stroke-dashoffset 1.6s var(--ease) .15s}
+.rv.in .multiline .l1,.rv.in .multiline .l2{stroke-dashoffset:0}
+.multiline .md{opacity:0; transition:opacity .4s var(--ease) 1.5s}
+.rv.in .multiline .md{opacity:1}
+.multiline .md1{fill:var(--accent); stroke:none}
+.multiline .md2{fill:var(--bg); stroke:color-mix(in srgb,var(--ink) 40%, transparent); stroke-width:2}
+
+/* ---- J · mapa de calor ---- */
+.heat{display:grid; grid-template-columns:auto repeat(12,1fr); gap:5px; align-items:center}
+.heat .hh{font-family:var(--mono); font-size:10px; letter-spacing:.06em; color:var(--faint);
+  text-align:center}
+.heat .hr{font-family:var(--mono); font-size:11px; letter-spacing:.08em; text-transform:uppercase;
+  color:var(--muted); padding-right:12px; white-space:nowrap}
+.heat .hc{aspect-ratio:1; border-radius:3px; background:color-mix(in srgb, var(--accent) calc(var(--v)*1%), transparent);
+  transition:opacity .5s var(--ease)}
+.heat-scale{display:flex; align-items:center; gap:10px; margin-top:18px;
+  font-family:var(--mono); font-size:10.5px; letter-spacing:.08em; color:var(--muted)}
+.heat-scale .bar{flex:0 0 160px; height:8px; border-radius:4px;
+  background:linear-gradient(90deg, color-mix(in srgb,var(--accent) 8%, transparent), var(--accent))}
+
+/* ---- K · matriz 2×2 ---- */
+.matrix{position:relative; aspect-ratio:1/1; max-width:480px; margin:0 auto; width:100%;
+  border:1px solid var(--line); border-radius:4px}
+.matrix .ax{position:absolute; background:var(--line)}
+.matrix .ax.v{left:50%; top:0; bottom:0; width:1px}
+.matrix .ax.h{top:50%; left:0; right:0; height:1px}
+.matrix .ql{position:absolute; font-family:var(--mono); font-size:10px; letter-spacing:.1em;
+  text-transform:uppercase; color:var(--faint)}
+.matrix .ql.tl{top:12px; left:12px}.matrix .ql.tr{top:12px; right:12px; text-align:right}
+.matrix .ql.bl{bottom:12px; left:12px}.matrix .ql.br{bottom:12px; right:12px; text-align:right}
+.matrix .pt{position:absolute; width:11px; height:11px; border-radius:50%;
+  background:var(--ink); transform:translate(-50%,-50%)}
+.matrix .pt.brand{width:20px; height:20px; background:var(--accent);
+  box-shadow:0 0 0 7px color-mix(in srgb, var(--accent) 22%, transparent),
+             0 0 26px 8px color-mix(in srgb, var(--accent) 45%, transparent)}
+.matrix .pt .tag{position:absolute; left:140%; top:50%; transform:translateY(-50%);
+  font-family:var(--mono); font-size:11px; letter-spacing:.08em; white-space:nowrap; color:var(--ink)}
+.mx-axislbl{display:flex; justify-content:space-between; margin-top:12px;
+  font-family:var(--mono); font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted)}
+
+/* ---- L · barra apilada 100% ---- */
+.stack100{display:flex; height:clamp(48px,7vh,68px); border-radius:6px; overflow:hidden}
+.stack100 span{height:100%; width:0; transition:width 1s var(--ease)}
+.rv.in .stack100 span{width:var(--w)}
+.stack100 .s1{background:var(--accent)}
+.stack100 .s2{background:color-mix(in srgb, var(--ink) 62%, transparent)}
+.stack100 .s3{background:color-mix(in srgb, var(--ink) 36%, transparent)}
+.stack100 .s4{background:color-mix(in srgb, var(--ink) 16%, transparent)}
+.stack-legend{display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-top:18px}
+.stack-legend .sl .k{font-family:var(--mono); font-size:10.5px; letter-spacing:.08em;
+  text-transform:uppercase; color:var(--muted); display:flex; align-items:center; gap:8px}
+.stack-legend .sl .k i{width:10px; height:10px; border-radius:2px}
+.stack-legend .sl .v{font-family:var(--display); font-weight:var(--display-weight);
+  font-size:clamp(22px,2.6vw,30px); margin-top:6px}
+@media(max-width:680px){ .stack-legend{grid-template-columns:repeat(2,1fr)} }
+
+/* ---- M · pictograma waffle ---- */
+.waffle{display:grid; grid-template-columns:repeat(10,1fr); gap:6px; width:100%; max-width:320px}
+.waffle i{aspect-ratio:1; border-radius:3px; background:color-mix(in srgb, var(--ink) 11%, transparent);
+  transition:background .4s var(--ease)}
+.waffle i.on{background:var(--accent)}
+.waffle-side{display:flex; flex-direction:column; justify-content:center; gap:8px}
+.waffle-side .wn{font-family:var(--display); font-weight:var(--display-weight);
+  font-size:clamp(40px,6vw,72px); letter-spacing:-.03em; line-height:.9}
+.waffle-side .wl{color:var(--muted); max-width:24ch}
+.waffle-wrap{display:grid; grid-template-columns:1fr 1fr; gap:clamp(24px,5vw,56px); align-items:center}
+@media(max-width:680px){ .waffle-wrap{grid-template-columns:1fr; gap:28px} }
+
+/* ---- N · gauge semicircular ---- */
+.gauge-wrap{display:flex; flex-direction:column; align-items:center; gap:10px}
+.gauge{position:relative; width:clamp(220px,30vw,300px); aspect-ratio:2/1; overflow:hidden}
+.gauge .dial{width:100%; aspect-ratio:1; border-radius:50%;
+  background:conic-gradient(from -90deg, var(--accent) calc(var(--gv) * 0.5 * 1%),
+    color-mix(in srgb, var(--ink) 9%, transparent) 0 50%, transparent 50%);
+  -webkit-mask:radial-gradient(transparent 54%, #000 54.5%);
+  mask:radial-gradient(transparent 54%, #000 54.5%);
+  transition:--gv 1.4s var(--ease)}
+.rv.in .gauge .dial{--gv:var(--gf)}
+.gauge .gctr{position:absolute; left:0; right:0; bottom:4px; text-align:center}
+.gauge .gctr .gn{font-family:var(--display); font-weight:var(--display-weight);
+  font-size:clamp(34px,4.4vw,54px); letter-spacing:-.03em; line-height:1}
+.gauge .gctr .gl{font-family:var(--mono); font-size:10.5px; letter-spacing:.12em;
+  text-transform:uppercase; color:var(--muted)}
+.gauge-ends{display:flex; justify-content:space-between; width:clamp(220px,30vw,300px);
+  font-family:var(--mono); font-size:10px; letter-spacing:.08em; color:var(--faint)}
+
+/* ---- O · ranking con mini-barras ---- */
+.rank{display:flex; flex-direction:column; gap:clamp(12px,2vh,18px)}
+.rk-row{display:grid; grid-template-columns:26px 1fr auto; gap:16px; align-items:center}
+.rk-n{font-family:var(--mono); font-size:13px; color:var(--accent)}
+.rk-body{display:flex; flex-direction:column; gap:7px; min-width:0}
+.rk-name{font-family:var(--display); font-weight:var(--display-weight); font-size:16px; letter-spacing:-.01em}
+.rk-track{height:6px; border-radius:3px; background:color-mix(in srgb,var(--ink) 8%, transparent); overflow:hidden}
+.rk-fill{height:100%; width:0; border-radius:3px;
+  background:linear-gradient(90deg, var(--accent), color-mix(in srgb,var(--accent) 45%, transparent));
+  transition:width 1.1s var(--ease)}
+.rv.in .rk-fill{width:var(--w)}
+.rk-val{font-family:var(--display); font-weight:var(--display-weight); font-size:clamp(18px,2vw,24px);
+  font-variant-numeric:tabular-nums}
+
+/* ---- P · slope chart ---- */
+.slope{width:100%; height:auto; display:block; overflow:visible}
+.slope .sl-line{fill:none; stroke-width:2.2; stroke-linecap:round;
+  stroke-dasharray:1; stroke-dashoffset:1; transition:stroke-dashoffset 1.3s var(--ease)}
+.rv.in .slope .sl-line{stroke-dashoffset:0}
+.slope .up{stroke:var(--accent)}
+.slope .flat{stroke:color-mix(in srgb, var(--ink) 40%, transparent)}
+.slope .sl-dot{fill:var(--bg); stroke-width:2.2}
+.slope .sl-dot.up{stroke:var(--accent)}
+.slope .sl-dot.flat{stroke:color-mix(in srgb, var(--ink) 40%, transparent)}
+.slope text{font-family:var(--mono); font-size:12px; fill:var(--ink)}
+.slope .sl-ax{fill:var(--muted); font-size:11px; letter-spacing:.1em; text-transform:uppercase}
+.slope .sl-name{fill:var(--ink)}
+
+/* center content in paired cards */
+.chart-card.cc{display:flex; flex-direction:column; align-items:center; justify-content:center}
